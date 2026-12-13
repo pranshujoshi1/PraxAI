@@ -12,6 +12,7 @@ app.use(express.json());
 app.use(cors());
 
 app.use("/api", chatRoutes);
+app.use(express.urlencoded({ extended: true }));
 
 const connectDataBase = async () => {
     try {
