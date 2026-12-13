@@ -6,7 +6,7 @@ import mongoose from "mongoose";
 import chatRoutes from "./routes/chat.js";
 
 const app = express();
-const PORT = 8080;
+const PORT = process.env.PORT || 8080;
 
 app.use(express.json());
 app.use(cors());
@@ -23,6 +23,13 @@ const connectDataBase = async () => {
         throw err;
     }
 };
+
+app.get("/health", (req, res) => {
+    res.status(200).json({
+        status: "OK",
+        message: "PraxAI Backend is running"
+    });
+});
 
 app.post("/test", async (req, res) => {
     try {

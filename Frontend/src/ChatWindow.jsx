@@ -9,49 +9,67 @@ function ChatWindow() {
     const [isOpen, setIsOpen] = useState(false);
 
     const getReply = async () => {
-        if (!prompt.trim()) return;
+        const currentPrompt = prompt.trim();
+        if (!currentPrompt) return;
+
         setLoading(true);
         setNewChat(false);
+        setPrompt("");
+
+        
+        setPrevChats(prev => [
+            ...prev,
+            { role: "user", content: currentPrompt }
+        ]);
 
         const options = {
             method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
+            headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-                message: prompt,
+                message: currentPrompt,
                 threadId: currThreadId
             })
         };
 
         try {
-            const response = await fetch("http://localhost:8080/api/chat", options);
+            const response = await fetch("/api/chat", options);
+
+            if (!response.ok) {
+                throw new Error(`Server error: ${response.status}`);
+            }
+
             const res = await response.json();
-            console.log(res);
             setReply(res.reply);
+
+            
+            setPrevChats(prev => [
+                ...prev,
+                { role: "assistant", content: res.reply }
+            ]);
         } catch (err) {
-            console.log(err);
+            console.error("Chat error:", err);
         } finally {
             setLoading(false);
         }
     };
 
-    useEffect(() => {
-        if (prompt && reply) {
-            setPrevChats(prev => [
-                ...prev,
-                {
-                    role: "user",
-                    content: prompt
-                },
-                {
-                    role: "assistant",
-                    content: reply
-                }
-            ]);
-        }
-        setPrompt("");
-    }, [reply]);
+
+    // useEffect(() => {
+    //     if (prompt && reply) {
+    //         setPrevChats(prev => [
+    //             ...prev,
+    //             {
+    //                 role: "user",
+    //                 content: prompt
+    //             },
+    //             {
+    //                 role: "assistant",
+    //                 content: reply
+    //             }
+    //         ]);
+    //     }
+    //     setPrompt("");
+    // }, [reply]);
 
     const handleProfileClick = () => {
         setIsOpen(!isOpen);
@@ -74,9 +92,9 @@ function ChatWindow() {
                     <div className="dropDownItem"><i className="fa-solid fa-right-from-bracket"></i>Log out</div>
                 </div>
             }
-            
+
             <Chat loading={loading} />
-            
+
             <div className="chatInput">
                 <div className="inputBox">
                     <input
